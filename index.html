@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Système Solaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --dark:    #050B1F;
+  --navy:    #0A1628;
+  --cyan:    #00E5FF;
+  --cyan2:   #00B8CC;
+  --violet:  #7C4DFF;
+  --purple:  #4B0082;
+  --gold:    #FFD700;
+  --orange:  #FF6B2B;
+  --white:   #FFFFFF;
+  --off:     #E8F4FF;
+  --gray:    #90A4AE;
+  --lgray:   #B0BEC5;
+  --green:   #00E676;
+  --red:     #EF5350;
+  --blue:    #4FC3F7;
+  --indigo:  #3D5AFE;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Outfit', sans-serif;
+  cursor: default;
+}
+
+/* ── STARS CANVAS ── */
+#stars-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ── SLIDES WRAPPER ── */
+#deck {
+  position: fixed; inset: 0;
+  width: 100vw; height: 100vh;
+}
+
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-start;
+  padding: 5vh 6vw;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 1;
+  overflow: hidden;
+}
+.slide.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── ANIMATED ELEMENTS ── */
+.anim {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(.22,1,.36,1),
+              transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.anim.from-left  { transform: translateX(-40px); }
+.anim.from-right { transform: translateX(40px); }
+.anim.zoom-in    { transform: scale(0.7); }
+.anim.pop        { transform: scale(0.5); }
+
+.slide.active .anim { opacity: 1; transform: none; }
+
+/* stagger delays */
+.d1  { transition-delay: 0.1s; }
+.d2  { transition-delay: 0.3s; }
+.d3  { transition-delay: 0.5s; }
+.d4  { transition-delay: 0.7s; }
+.d5  { transition-delay: 0.9s; }
+.d6  { transition-delay: 1.1s; }
+.d7  { transition-delay: 1.3s; }
+.d8  { transition-delay: 1.5s; }
+.d9  { transition-delay: 1.7s; }
+.d10 { transition-delay: 1.9s; }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(9px, 1vw, 12px);
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin-bottom: 0.4em;
+}
+.divider-line {
+  width: 50px; height: 3px;
+  background: var(--cyan);
+  border-radius: 2px;
+  margin-bottom: 1em;
+}
+
+/* ── TITLES ── */
+.slide-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 4.5vw, 60px);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1.1;
+  margin-bottom: 0.4em;
+  text-shadow: 0 0 40px rgba(0,229,255,0.3);
+}
+.slide-title.gold  { color: var(--gold);  text-shadow: 0 0 40px rgba(255,215,0,0.4); }
+.slide-title.cyan  { color: var(--cyan);  text-shadow: 0 0 40px rgba(0,229,255,0.5); }
+.slide-title.orange{ color: var(--orange);text-shadow: 0 0 40px rgba(255,107,43,0.4); }
+
+/* ── CARDS ── */
+.cards-row {
+  display: flex; gap: 2vw;
+  width: 100%;
+}
+.card {
+  flex: 1;
+  background: rgba(10,22,40,0.7);
+  border-radius: 14px;
+  padding: clamp(16px,2vw,28px);
+  border: 1.5px solid;
+  backdrop-filter: blur(4px);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.card-icon { font-size: clamp(24px,3.5vw,40px); margin-bottom: 0.4em; }
+.card-title { font-family:'Playfair Display',serif; font-size:clamp(13px,1.5vw,18px); font-weight:700; margin-bottom:0.3em; }
+.card-text  { font-size:clamp(11px,1.1vw,14px); color: var(--lgray); line-height:1.5; }
+
+/* ── STAT CARDS ── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2vw;
+  width: 100%;
+  margin-top: 1.5vh;
+}
+.stat-card {
+  background: rgba(6,17,30,0.8);
+  border-radius: 14px;
+  padding: clamp(16px,2vw,28px) clamp(12px,1.5vw,20px);
+  border: 1.5px solid;
+  text-align: center;
+  backdrop-filter: blur(4px);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.stat-card:hover { transform: scale(1.04); }
+.stat-val  { font-family:'Playfair Display',serif; font-size:clamp(28px,4vw,52px); font-weight:900; line-height:1; }
+.stat-unit { font-size:clamp(10px,1.1vw,13px); font-weight:700; color:var(--off); margin-top:.2em; }
+.stat-lbl  { font-size:clamp(9px,0.9vw,11px); color:var(--gray); margin-top:.4em; }
+
+/* ── PLANET GRID ── */
+.planet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5vw;
+  width: 100%;
+}
+.planet-card {
+  background: rgba(8,20,38,0.75);
+  border-radius: 12px;
+  padding: clamp(10px,1.5vw,18px) clamp(8px,1vw,14px);
+  border: 1.5px solid;
+  text-align: center;
+  transition: transform 0.3s;
+}
+.planet-card:hover { transform: scale(1.06); }
+.planet-emoji { font-size: clamp(20px,2.5vw,32px); margin-bottom: .3em; }
+.planet-name  { font-family:'Playfair Display',serif; font-size:clamp(11px,1.2vw,15px); font-weight:700; margin-bottom:.2em; }
+.planet-desc  { font-size:clamp(9px,0.9vw,11px); color:var(--lgray); }
+
+/* ── FACT ROWS ── */
+.fact-row {
+  display: flex; align-items: flex-start;
+  gap: 1.5vw;
+  margin-bottom: 1.5vh;
+  width: 100%;
+}
+.fact-dot {
+  width: clamp(32px,3.5vw,46px);
+  height: clamp(32px,3.5vw,46px);
+  border-radius: 50%;
+  display: flex; align-items:center; justify-content:center;
+  font-size: clamp(14px,1.8vw,22px);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.fact-label { font-weight:700; font-size:clamp(12px,1.2vw,15px); color:var(--off); margin-bottom:.1em; }
+.fact-desc  { font-size:clamp(11px,1.1vw,14px); color:var(--lgray); line-height:1.5; }
+
+/* ── TIMELINE ── */
+.timeline { width: 100%; }
+.tl-item {
+  display: grid;
+  grid-template-columns: clamp(50px,5vw,70px) 20px 1fr;
+  gap: 1vw;
+  align-items: start;
+  margin-bottom: 2.5vh;
+}
+.tl-year  { font-family:'Playfair Display',serif; font-size:clamp(12px,1.4vw,18px); font-weight:700; text-align:right; padding-top:2px; }
+.tl-dot   { width:14px; height:14px; border-radius:50%; margin-top:5px; flex-shrink:0; }
+.tl-title { font-weight:700; font-size:clamp(13px,1.3vw,16px); color:var(--off); }
+.tl-desc  { font-size:clamp(11px,1.1vw,13px); color:var(--lgray); margin-top:.2em; }
+
+/* ── TABLE ── */
+.data-table { width:100%; border-collapse:separate; border-spacing:0 3px; }
+.data-table thead th {
+  background: rgba(124,77,255,0.3);
+  padding: clamp(8px,1vh,12px) clamp(10px,1.2vw,18px);
+  font-size:clamp(10px,1.1vw,13px);
+  font-weight:700; color:var(--white); text-align:left;
+}
+.data-table tbody tr { transition: background 0.2s; }
+.data-table tbody tr:nth-child(odd)  td { background: rgba(5,14,28,0.7); }
+.data-table tbody tr:nth-child(even) td { background: rgba(7,20,34,0.7); }
+.data-table tbody tr:hover td { background: rgba(124,77,255,0.15); }
+.data-table td {
+  padding: clamp(7px,0.9vh,11px) clamp(10px,1.2vw,18px);
+  font-size:clamp(10px,1.1vw,13px); color:var(--lgray);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.data-table td:first-child { color:var(--off); font-weight:600; }
+
+/* ── GLOW ORBS (decorative) ── */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── INFO BOX ── */
+.info-box {
+  background: rgba(0,5,15,0.6);
+  border-radius: 10px;
+  padding: clamp(10px,1.2vh,16px) clamp(14px,1.8vw,22px);
+  font-size:clamp(10px,1.1vw,13px);
+  font-weight:600;
+  backdrop-filter: blur(4px);
+  margin-top: 2vh;
+  width: 100%;
+  max-width: 680px;
+}
+
+/* ── SLIDE 1 — COVER ── */
+#s1 {
+  align-items: center;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 50%, #0D1E5A 0%, var(--dark) 70%);
+}
+#s1 .main-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px,9vw,110px);
+  font-weight: 900;
+  color: var(--white);
+  line-height: 1;
+  text-shadow: 0 0 80px rgba(0,229,255,0.5), 0 0 30px rgba(124,77,255,0.4);
+  letter-spacing: -1px;
+}
+#s1 .sub-badge {
+  font-size: clamp(9px,1vw,12px);
+  letter-spacing: 5px;
+  font-weight: 700;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin-bottom: 1.5vh;
+}
+#s1 .tagline {
+  font-size: clamp(14px,1.6vw,20px);
+  color: var(--off);
+  font-style: italic;
+  margin-top: 2vh;
+  opacity: .8;
+}
+#s1 .cover-bar {
+  width: 120px; height: 3px;
+  background: linear-gradient(90deg, var(--violet), var(--cyan));
+  border-radius: 2px;
+  margin: 2.5vh auto;
+}
+#s1 .pills {
+  display: flex; gap: 2vw; justify-content: center; margin-top: 1.5vh;
+}
+#s1 .pill {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(0,229,255,0.3);
+  border-radius: 100px;
+  padding: .5em 1.4em;
+  font-size: clamp(11px,1.1vw,13px);
+  color: var(--lgray);
+}
+/* Orbit ring */
+#s1 .orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.18);
+  pointer-events:none;
+  animation: spinOrbit 30s linear infinite;
+}
+@keyframes spinOrbit {
+  from { transform: translate(-50%,-50%) rotate(0deg); }
+  to   { transform: translate(-50%,-50%) rotate(360deg); }
+}
+#s1 .planet-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ── NAV CONTROLS ── */
+#nav {
+  position: fixed; bottom: 3vh; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 1.5vw;
+  z-index: 100;
+  background: rgba(5,11,31,0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 100px;
+  padding: 0.8vh 2vw;
+}
+#nav button {
+  background: none; border: none;
+  color: var(--lgray); font-size: clamp(18px,2vw,26px);
+  cursor: pointer; padding: .2em .5em;
+  border-radius: 50%; transition: color .2s, background .2s;
+}
+#nav button:hover { color: var(--white); background: rgba(0,229,255,0.15); }
+#slide-counter {
+  font-size: clamp(11px,1.1vw,14px);
+  color: var(--lgray); min-width: 60px; text-align: center;
+  font-weight: 600;
+}
+.progress-dots {
+  display: flex; gap: 6px;
+}
+.dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: background .3s, transform .3s;
+}
+.dot.active { background: var(--cyan); transform: scale(1.4); }
+
+/* ── KEYBOARD HINT ── */
+#hint {
+  position: fixed; bottom: 11vh; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: rgba(255,255,255,0.25);
+  letter-spacing: 2px; z-index: 99;
+  animation: fadeHint 4s ease forwards;
+}
+@keyframes fadeHint { 0%,60%{opacity:1} 100%{opacity:0} }
+
+/* ── TWO-COL LAYOUT ── */
+.two-col { display:flex; gap:4vw; width:100%; align-items:flex-start; }
+.col-left { flex:1; }
+.col-right { flex:0 0 38%; display:flex; align-items:center; justify-content:center; }
+
+/* ── REASON GRID ── */
+.reason-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:1.5vw; width:100%;
+}
+.reason-card {
+  background:rgba(10,15,32,0.7);
+  border:1px solid rgba(124,77,255,0.3);
+  border-radius:12px;
+  padding:clamp(12px,1.5vw,20px);
+  display:flex; gap:1vw; align-items:flex-start;
+  transition:border-color .3s, transform .3s;
+}
+.reason-card:hover { border-color: var(--cyan); transform:translateY(-3px); }
+.reason-icon { font-size:clamp(20px,2.5vw,28px); flex-shrink:0; margin-top:2px; }
+.reason-title { font-weight:700; font-size:clamp(12px,1.2vw,15px); color:var(--cyan); margin-bottom:.2em; }
+.reason-text  { font-size:clamp(10px,1vw,12px); color:var(--lgray); line-height:1.5; }
+
+/* ── CONCLUSION ── */
+#s14 {
+  align-items:center; text-align:center;
+  background: radial-gradient(ellipse at 50% 40%, #12074A 0%, var(--dark) 65%);
+}
+#s14 .big-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,5.5vw,68px);
+  font-weight:900; color:var(--white);
+  text-shadow: 0 0 60px rgba(0,229,255,0.4);
+  line-height:1.1; margin-bottom:3vh;
+}
+#s14 .key-points { display:flex; flex-direction:column; gap:1.5vh; width:100%; max-width:700px; }
+#s14 .kp {
+  display:flex; align-items:center; gap:1.5vw;
+  background:rgba(255,255,255,0.04);
+  border-radius:10px; padding:clamp(10px,1.2vh,16px) clamp(14px,2vw,22px);
+  border:1px solid rgba(0,229,255,0.15);
+}
+#s14 .kp-num {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(18px,2.2vw,26px); font-weight:900; color:var(--cyan); flex-shrink:0;
+}
+#s14 .kp-text { font-size:clamp(12px,1.2vw,15px); color:var(--off); text-align:left; }
+#s14 .merci {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(22px,3vw,38px); font-weight:700; font-style:italic;
+  color:var(--gold); margin-top:3vh;
+  text-shadow: 0 0 30px rgba(255,215,0,0.4);
+}
+
+/* ── SLIDE BACKGROUNDS ── */
+#s2  { background: radial-gradient(ellipse at 80% 50%, #1A0A40 0%, var(--navy) 70%); }
+#s3  { background: radial-gradient(ellipse at 75% 50%, #2A1000 0%, var(--dark) 65%); }
+#s4  { background: radial-gradient(ellipse at 50% 50%, #061830 0%, var(--navy) 70%); }
+#s5  { background: radial-gradient(ellipse at 70% 50%, #081530 0%, var(--dark) 65%); }
+#s6  { background: radial-gradient(ellipse at 70% 50%, #1A0C00 0%, var(--navy) 65%); }
+#s7  { background: radial-gradient(ellipse at 75% 50%, #041530 0%, var(--dark) 65%); }
+#s8  { background: radial-gradient(ellipse at 75% 50%, #0A0A18 0%, var(--navy) 65%); }
+#s9  { background: radial-gradient(ellipse at 50% 60%, #0D0728 0%, var(--dark) 65%); }
+#s10 { background: radial-gradient(ellipse at 50% 40%, #060E25 0%, var(--navy) 65%); }
+#s11 { background: radial-gradient(ellipse at 70% 50%, #07112A 0%, var(--dark) 65%); }
+#s12 { background: radial-gradient(ellipse at 50% 50%, #060E25 0%, var(--navy) 65%); }
+#s13 { background: radial-gradient(ellipse at 50% 50%, #0A0520 0%, var(--dark) 65%); }
+
+/* Slide-specific title colors */
+#s3 .slide-title  { color: var(--gold); text-shadow:0 0 40px rgba(255,215,0,0.4); }
+#s5 .slide-title  { color: var(--orange); }
+#s6 .slide-title  { color: #FFB74D; }
+#s7 .slide-title  { color: var(--blue); }
+#s8 .slide-title  { color: var(--off); }
+
+/* ── PLANET SIZES VISUAL ── */
+.size-bar-wrap { width:100%; margin-top:1.5vh; }
+.size-bar-row { display:flex; align-items:center; gap:1vw; margin-bottom:.8vh; }
+.size-bar-lbl { width:70px; font-size:clamp(10px,1vw,12px); color:var(--lgray); text-align:right; flex-shrink:0; }
+.size-bar { height:14px; border-radius:4px; transition:width 1s cubic-bezier(.22,1,.36,1); min-width:4px; }
+
+/* ── SCROLLABLE wrapper for dense slides ── */
+.slide-inner { width:100%; max-height:80vh; overflow:auto; }
+.slide-inner::-webkit-scrollbar { width:4px; }
+.slide-inner::-webkit-scrollbar-track { background:transparent; }
+.slide-inner::-webkit-scrollbar-thumb { background:rgba(0,229,255,.3); border-radius:2px; }
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- ═══ SLIDES ═══ -->
+<div id="deck">
+
+  <!-- SLIDE 1 — COVER -->
+  <div class="slide" id="s1">
+    <!-- Orbit rings -->
+    <div class="orbit-ring" style="width:320px;height:320px;left:50%;top:50%;animation-duration:25s;">
+      <div class="planet-dot" style="width:8px;height:8px;background:var(--cyan);box-shadow:0 0 10px var(--cyan);"></div>
+    </div>
+    <div class="orbit-ring" style="width:480px;height:480px;left:50%;top:50%;animation-duration:40s;animation-direction:reverse;">
+      <div class="planet-dot" style="width:6px;height:6px;background:var(--violet);box-shadow:0 0 10px var(--violet);"></div>
+    </div>
+    <div class="orbit-ring" style="width:640px;height:640px;left:50%;top:50%;animation-duration:60s;">
+      <div class="planet-dot" style="width:5px;height:5px;background:var(--gold);box-shadow:0 0 8px var(--gold);"></div>
+    </div>
+    <div class="anim d1 sub-badge">✦ &nbsp; Présentation Scientifique &nbsp; ✦</div>
+    <div class="anim zoom-in d2 main-title">LE SYSTÈME<br>SOLAIRE</div>
+    <div class="anim d3 cover-bar"></div>
+    <div class="anim d4 tagline">Notre maison dans l'immensité de l'univers</div>
+    <div class="anim d5" style="font-size:clamp(12px,1.2vw,16px);color:var(--cyan);letter-spacing:3px;font-weight:600;opacity:0.85;">
+  Présenté par <strong style="color:var(--white);">ISMAIL WISLATI</strong>
+</div>
+    <div class="anim d5 pills">
+      <div class="pill">☀️ 1 étoile</div>
+      <div class="pill">🌍 8 planètes</div>
+      <div class="pill">✨ Des milliards d'objets</div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 — INTRODUCTION -->
+  <div class="slide" id="s2">
+    <div class="anim from-left d1 section-label">Introduction</div>
+    <div class="anim from-left d1 divider-line"></div>
+    <div class="anim from-left d2 slide-title">Qu'est-ce que le<br>Système Solaire ?</div>
+    <div class="cards-row" style="margin-top:2vh;">
+      <div class="anim d3 card" style="border-color:rgba(255,215,0,0.4);">
+        <div class="card-icon">☀️</div>
+        <div class="card-title" style="color:var(--gold);">Une étoile centrale</div>
+        <div class="card-text">Le Soleil, au cœur de tout — source de lumière et d'énergie pour toute la vie.</div>
+      </div>
+      <div class="anim d4 card" style="border-color:rgba(0,229,255,0.4);">
+        <div class="card-icon">🌍</div>
+        <div class="card-title" style="color:var(--cyan);">8 planètes en orbite</div>
+        <div class="card-text">De Mercure à Neptune — toutes très différentes, toutes fascinantes.</div>
+      </div>
+      <div class="anim d5 card" style="border-color:rgba(124,77,255,0.4);">
+        <div class="card-icon">✨</div>
+        <div class="card-title" style="color:var(--violet);">Des milliards d'objets</div>
+        <div class="card-text">Lunes, astéroïdes, comètes, planètes naines… un univers dans le nôtre.</div>
+      </div>
+    </div>
+    <div class="anim d6 info-box" style="border:1px solid rgba(0,229,255,0.25);color:var(--lgray);">
+      🌌 Formé il y a <strong style="color:var(--cyan);">4,6 milliards d'années</strong> à partir d'un nuage de gaz et de poussières en effondrement gravitationnel.
+    </div>
+  </div>
+
+  <!-- SLIDE 3 — LE SOLEIL -->
+  <div class="slide" id="s3">
+    <div class="orb" style="width:380px;height:380px;background:rgba(255,150,0,0.18);right:-80px;top:50%;transform:translateY(-50%);filter:blur(80px);"></div>
+    <div class="orb" style="width:220px;height:220px;background:rgba(255,215,0,0.22);right:40px;top:50%;transform:translateY(-50%);filter:blur(40px);"></div>
+    <!-- Sun visual -->
+    <div class="anim zoom-in d1" style="position:absolute;right:6vw;top:50%;transform:translateY(-50%);">
+      <div style="width:clamp(180px,20vw,280px);height:clamp(180px,20vw,280px);border-radius:50%;background:radial-gradient(circle at 38% 38%,#FFE066,#FF9800 55%,#BF360C);box-shadow:0 0 80px rgba(255,160,0,0.6),0 0 160px rgba(255,100,0,0.3);animation:sunPulse 3s ease-in-out infinite;"></div>
+    </div>
+    <div class="anim from-left d1 section-label">Le Soleil</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--gold);"></div>
+    <div class="anim from-left d2 slide-title">Notre Étoile :<br>Le Soleil</div>
+    <div style="max-width:54%;">
+      <div class="anim from-left d3 fact-row">
+        <div class="fact-dot" style="background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.4);">🔥</div>
+        <div><div class="fact-label" style="color:var(--gold);">Température</div><div class="fact-desc">15 millions °C au cœur — 5 500°C en surface</div></div>
+      </div>
+      <div class="anim from-left d4 fact-row">
+        <div class="fact-dot" style="background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.4);">⚖️</div>
+        <div><div class="fact-label" style="color:var(--gold);">Masse</div><div class="fact-desc"><strong style="color:var(--gold);">99,86%</strong> de toute la masse du Système Solaire</div></div>
+      </div>
+      <div class="anim from-left d5 fact-row">
+        <div class="fact-dot" style="background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.4);">📏</div>
+        <div><div class="fact-label" style="color:var(--gold);">Taille</div><div class="fact-desc">1,4 million de km de diamètre — 109× la Terre</div></div>
+      </div>
+      <div class="anim from-left d6 fact-row">
+        <div class="fact-dot" style="background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.4);">⚡</div>
+        <div><div class="fact-label" style="color:var(--gold);">Énergie</div><div class="fact-desc">Fusion de 600 millions de tonnes d'hydrogène par seconde</div></div>
+      </div>
+    </div>
+    <div class="anim d7 info-box" style="max-width:54%;border:1px solid rgba(255,215,0,0.3);color:var(--gold);">
+      ☀️ Le Soleil vivra encore ~5 milliards d'années avant de devenir une géante rouge.
+    </div>
+    <style>@keyframes sunPulse{0%,100%{box-shadow:0 0 80px rgba(255,160,0,.6),0 0 160px rgba(255,100,0,.3)}50%{box-shadow:0 0 110px rgba(255,180,0,.8),0 0 220px rgba(255,120,0,.4)}}</style>
+  </div>
+
+  <!-- SLIDE 4 — 8 PLANÈTES -->
+  <div class="slide" id="s4" style="justify-content:flex-start;padding-top:4vh;">
+    <div class="anim from-left d1 section-label">Les Planètes</div>
+    <div class="anim from-left d1 divider-line"></div>
+    <div class="anim d2 slide-title" style="text-align:center;width:100%;">Les 8 Planètes du Système Solaire</div>
+    <div class="planet-grid" style="margin-top:2vh;">
+      <div class="anim d3 planet-card" style="border-color:rgba(160,160,160,0.4);">
+        <div class="planet-emoji">⚫</div>
+        <div class="planet-name" style="color:#C0C0C0;">Mercure</div>
+        <div class="planet-desc">La plus proche</div>
+      </div>
+      <div class="anim d3 planet-card" style="border-color:rgba(245,203,167,0.4);">
+        <div class="planet-emoji">🟡</div>
+        <div class="planet-name" style="color:#F5CBA7;">Vénus</div>
+        <div class="planet-desc">La plus chaude</div>
+      </div>
+      <div class="anim d4 planet-card" style="border-color:rgba(79,195,247,0.4);">
+        <div class="planet-emoji">🔵</div>
+        <div class="planet-name" style="color:#4FC3F7;">Terre</div>
+        <div class="planet-desc">Notre foyer 🌿</div>
+      </div>
+      <div class="anim d4 planet-card" style="border-color:rgba(239,83,80,0.4);">
+        <div class="planet-emoji">🔴</div>
+        <div class="planet-name" style="color:#EF5350;">Mars</div>
+        <div class="planet-desc">La planète rouge</div>
+      </div>
+      <div class="anim d5 planet-card" style="border-color:rgba(255,138,101,0.4);">
+        <div class="planet-emoji">🟠</div>
+        <div class="planet-name" style="color:#FF8A65;">Jupiter</div>
+        <div class="planet-desc">La plus grande</div>
+      </div>
+      <div class="anim d5 planet-card" style="border-color:rgba(212,168,105,0.4);">
+        <div class="planet-emoji">🪐</div>
+        <div class="planet-name" style="color:#D4A869;">Saturne</div>
+        <div class="planet-desc">Ses anneaux</div>
+      </div>
+      <div class="anim d6 planet-card" style="border-color:rgba(128,222,234,0.4);">
+        <div class="planet-emoji">🩵</div>
+        <div class="planet-name" style="color:#80DEEA;">Uranus</div>
+        <div class="planet-desc">Rotation oblique</div>
+      </div>
+      <div class="anim d6 planet-card" style="border-color:rgba(92,107,192,0.4);">
+        <div class="planet-emoji">💙</div>
+        <div class="planet-name" style="color:#7986CB;">Neptune</div>
+        <div class="planet-desc">La plus lointaine</div>
+      </div>
+    </div>
+    <div class="anim d7" style="text-align:center;width:100%;margin-top:1.5vh;font-size:clamp(10px,1vw,12px);color:var(--gray);font-style:italic;">
+      Mot-clé Canva : "eight planets solar system comparison"
+    </div>
+  </div>
+
+  <!-- SLIDE 5 — TELLURIQUES -->
+  <div class="slide" id="s5">
+    <div class="orb" style="width:300px;height:300px;background:rgba(21,101,192,0.2);right:4vw;top:50%;transform:translateY(-50%);"></div>
+    <div class="anim from-left d1 section-label">Les Planètes — Groupe 1</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--orange);"></div>
+    <div class="anim from-left d2 slide-title">Les Planètes<br>Telluriques</div>
+    <div class="anim from-left d2" style="font-size:clamp(11px,1.2vw,14px);color:var(--lgray);font-style:italic;margin-bottom:2.5vh;">Planètes rocheuses · Proches du Soleil · Ont une surface solide</div>
+    <div style="width:100%;max-width:65%;">
+      <div class="anim from-left d3 fact-row">
+        <div class="fact-dot" style="background:rgba(160,160,160,0.2);border:1px solid #A0A0A0;color:#C0C0C0;">⚫</div>
+        <div><div class="fact-label" style="color:#C0C0C0;">Mercure</div><div class="fact-desc">Pas d'atmosphère · Températures de -180°C à +430°C</div></div>
+      </div>
+      <div class="anim from-left d4 fact-row">
+        <div class="fact-dot" style="background:rgba(245,203,167,0.15);border:1px solid #F5CBA7;">🟡</div>
+        <div><div class="fact-label" style="color:#F5CBA7;">Vénus</div><div class="fact-desc">La plus chaude (465°C) · Nuages de CO₂ étouffants</div></div>
+      </div>
+      <div class="anim from-left d5 fact-row">
+        <div class="fact-dot" style="background:rgba(79,195,247,0.15);border:1px solid #4FC3F7;">🔵</div>
+        <div><div class="fact-label" style="color:#4FC3F7;">Terre</div><div class="fact-desc"><strong style="color:var(--green);">Seule planète connue avec la vie</strong> · Eau liquide</div></div>
+      </div>
+      <div class="anim from-left d6 fact-row">
+        <div class="fact-dot" style="background:rgba(239,83,80,0.15);border:1px solid #EF5350;">🔴</div>
+        <div><div class="fact-label" style="color:#EF5350;">Mars</div><div class="fact-desc">Glace aux pôles · Exploration active par rovers</div></div>
+      </div>
+    </div>
+    <div class="anim d7 info-box" style="max-width:65%;border:1px solid rgba(255,107,43,0.3);color:var(--orange);">
+      🔬 Ces 4 planètes sont composées essentiellement de roches et de métaux — comme la Terre.
+    </div>
+  </div>
+
+  <!-- SLIDE 6 — GÉANTES GAZEUSES -->
+  <div class="slide" id="s6">
+    <div class="orb" style="width:340px;height:340px;background:rgba(212,168,105,0.18);right:3vw;top:50%;transform:translateY(-50%);"></div>
+    <div class="anim from-left d1 section-label">Les Planètes — Groupe 2</div>
+    <div class="anim from-left d1 divider-line" style="background:#FFB74D;"></div>
+    <div class="anim from-left d2 slide-title">Les Géantes<br>Gazeuses</div>
+    <div class="anim from-left d2" style="font-size:clamp(11px,1.2vw,14px);color:var(--lgray);font-style:italic;margin-bottom:2.5vh;">Immenses · Sans surface solide · Au-delà de la ceinture d'astéroïdes</div>
+    <div style="width:100%;">
+      <div class="anim d3 card" style="border-color:rgba(255,138,101,0.4);margin-bottom:1.5vh;display:flex;align-items:center;gap:2vw;padding:clamp(10px,1.2vh,16px) clamp(14px,2vw,22px);max-width:70%;">
+        <div style="font-size:clamp(26px,3.5vw,40px);">🟠</div>
+        <div>
+          <div style="font-weight:700;font-size:clamp(13px,1.4vw,17px);color:#FF8A65;margin-bottom:.2em;">Jupiter</div>
+          <div style="font-size:clamp(11px,1.1vw,13px);color:var(--lgray);">La plus grande planète · Grande Tache Rouge = tempête géante · 95 lunes</div>
+        </div>
+      </div>
+      <div class="anim d4 card" style="border-color:rgba(212,168,105,0.4);margin-bottom:1.5vh;display:flex;align-items:center;gap:2vw;padding:clamp(10px,1.2vh,16px) clamp(14px,2vw,22px);max-width:70%;">
+        <div style="font-size:clamp(26px,3.5vw,40px);">🪐</div>
+        <div>
+          <div style="font-weight:700;font-size:clamp(13px,1.4vw,17px);color:#D4A869;margin-bottom:.2em;">Saturne</div>
+          <div style="font-size:clamp(11px,1.1vw,13px);color:var(--lgray);">Célèbre pour ses anneaux de glace · 146 lunes connues</div>
+        </div>
+      </div>
+      <div class="anim d5 card" style="border-color:rgba(128,222,234,0.4);margin-bottom:1.5vh;display:flex;align-items:center;gap:2vw;padding:clamp(10px,1.2vh,16px) clamp(14px,2vw,22px);max-width:70%;">
+        <div style="font-size:clamp(26px,3.5vw,40px);">🩵</div>
+        <div>
+          <div style="font-weight:700;font-size:clamp(13px,1.4vw,17px);color:#80DEEA;margin-bottom:.2em;">Uranus</div>
+          <div style="font-size:clamp(11px,1.1vw,13px);color:var(--lgray);">Tournée sur le côté (axe à 98°) · Géante de glace bleue</div>
+        </div>
+      </div>
+      <div class="anim d6 card" style="border-color:rgba(92,107,192,0.4);display:flex;align-items:center;gap:2vw;padding:clamp(10px,1.2vh,16px) clamp(14px,2vw,22px);max-width:70%;">
+        <div style="font-size:clamp(26px,3.5vw,40px);">💙</div>
+        <div>
+          <div style="font-weight:700;font-size:clamp(13px,1.4vw,17px);color:#7986CB;margin-bottom:.2em;">Neptune</div>
+          <div style="font-size:clamp(11px,1.1vw,13px);color:var(--lgray);">Vents les plus violents du système · 2 200 km/h</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 — LA TERRE -->
+  <div class="slide" id="s7">
+    <div class="orb" style="width:300px;height:300px;background:rgba(21,101,192,0.25);right:5vw;top:50%;transform:translateY(-50%);"></div>
+    <div class="anim zoom-in d1" style="position:absolute;right:6vw;top:50%;transform:translateY(-50%);">
+      <div style="width:clamp(140px,16vw,220px);height:clamp(140px,16vw,220px);border-radius:50%;background:radial-gradient(circle at 35% 35%,#87CEEB,#1565C0 50%,#0D3B6E);box-shadow:0 0 60px rgba(79,195,247,0.5),0 0 120px rgba(21,101,192,0.3);animation:earthGlow 4s ease-in-out infinite;"></div>
+    </div>
+    <div class="anim from-left d1 section-label">La Terre</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--blue);"></div>
+    <div class="anim from-left d2 slide-title">La Terre :<br>Notre Monde</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1vw 2vw;max-width:56%;margin-top:.5vh;">
+      <div class="anim d3 fact-row" style="margin-bottom:0;">
+        <div class="fact-dot" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.4);font-size:1.2em;">🌊</div>
+        <div><div class="fact-label" style="color:var(--blue);font-size:clamp(11px,1.1vw,13px);">71% eau liquide</div><div class="fact-desc" style="font-size:clamp(10px,0.9vw,11px);">Surface couverte d'océans</div></div>
+      </div>
+      <div class="anim d3 fact-row" style="margin-bottom:0;">
+        <div class="fact-dot" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.4);font-size:1.2em;">🌡️</div>
+        <div><div class="fact-label" style="color:var(--blue);font-size:clamp(11px,1.1vw,13px);">Température idéale</div><div class="fact-desc" style="font-size:clamp(10px,0.9vw,11px);">Moyenne de 15°C</div></div>
+      </div>
+      <div class="anim d4 fact-row" style="margin-bottom:0;">
+        <div class="fact-dot" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.4);font-size:1.2em;">🧲</div>
+        <div><div class="fact-label" style="color:var(--blue);font-size:clamp(11px,1.1vw,13px);">Champ magnétique</div><div class="fact-desc" style="font-size:clamp(10px,0.9vw,11px);">Protège des rayons solaires</div></div>
+      </div>
+      <div class="anim d4 fact-row" style="margin-bottom:0;">
+        <div class="fact-dot" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.4);font-size:1.2em;">🌙</div>
+        <div><div class="fact-label" style="color:var(--blue);font-size:clamp(11px,1.1vw,13px);">1 lune</div><div class="fact-desc" style="font-size:clamp(10px,0.9vw,11px);">Stabilise l'axe terrestre</div></div>
+      </div>
+      <div class="anim d5 fact-row" style="margin-bottom:0;">
+        <div class="fact-dot" style="background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.4);font-size:1.2em;">🧬</div>
+        <div><div class="fact-label" style="color:var(--green);font-size:clamp(11px,1.1vw,13px);">Vie connue</div><div class="fact-desc" style="font-size:clamp(10px,0.9vw,11px);">La seule planète avec la vie</div></div>
+      </div>
+      <div class="anim d5 fact-row" style="margin-bottom:0;">
+        <div class="fact-dot" style="background:rgba(79,195,247,0.1);border:1px solid rgba(79,195,247,0.4);font-size:1.2em;">🌿</div>
+        <div><div class="fact-label" style="color:var(--blue);font-size:clamp(11px,1.1vw,13px);">Atmosphère</div><div class="fact-desc" style="font-size:clamp(10px,0.9vw,11px);">N₂ 78% · O₂ 21%</div></div>
+      </div>
+    </div>
+    <div class="anim d6 info-box" style="max-width:56%;border:1px solid rgba(79,195,247,0.3);color:var(--blue);margin-top:2vh;">
+      🌍 La Terre est à <strong>150 millions de km</strong> du Soleil — la zone habitable parfaite.
+    </div>
+    <style>@keyframes earthGlow{0%,100%{box-shadow:0 0 60px rgba(79,195,247,.5),0 0 120px rgba(21,101,192,.3)}50%{box-shadow:0 0 90px rgba(79,195,247,.7),0 0 180px rgba(21,101,192,.5)}}</style>
+  </div>
+
+  <!-- SLIDE 8 — LA LUNE -->
+  <div class="slide" id="s8">
+    <div class="orb" style="width:260px;height:260px;background:rgba(144,164,174,0.15);right:5vw;top:50%;transform:translateY(-50%);"></div>
+    <div class="anim zoom-in d1" style="position:absolute;right:6vw;top:50%;transform:translateY(-50%);">
+      <div style="width:clamp(120px,14vw,190px);height:clamp(120px,14vw,190px);border-radius:50%;background:radial-gradient(circle at 38% 35%,#C8C8D8,#6A6A7A 55%,#404050);box-shadow:0 0 50px rgba(176,190,197,0.4);animation:moonGlow 5s ease-in-out infinite;"></div>
+    </div>
+    <div class="anim from-left d1 section-label">La Lune</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--lgray);"></div>
+    <div class="anim from-left d2 slide-title">La Lune :<br>Notre Satellite</div>
+    <div style="max-width:56%;">
+      <div class="anim d3 fact-row">
+        <div class="fact-dot" style="background:rgba(176,190,197,0.1);border:1px solid rgba(176,190,197,0.4);">📏</div>
+        <div><div class="fact-label" style="color:var(--lgray);">Distance</div><div class="fact-desc">384 400 km de la Terre</div></div>
+      </div>
+      <div class="anim d4 fact-row">
+        <div class="fact-dot" style="background:rgba(176,190,197,0.1);border:1px solid rgba(176,190,197,0.4);">🔄</div>
+        <div><div class="fact-label" style="color:var(--lgray);">Révolution</div><div class="fact-desc">27 jours pour orbiter la Terre · Toujours même face visible</div></div>
+      </div>
+      <div class="anim d5 fact-row">
+        <div class="fact-dot" style="background:rgba(176,190,197,0.1);border:1px solid rgba(176,190,197,0.4);">🌊</div>
+        <div><div class="fact-label" style="color:var(--lgray);">Marées</div><div class="fact-desc">Sa gravité contrôle les marées terrestres</div></div>
+      </div>
+      <div class="anim d6 fact-row">
+        <div class="fact-dot" style="background:rgba(176,190,197,0.1);border:1px solid rgba(176,190,197,0.4);">👨‍🚀</div>
+        <div><div class="fact-label" style="color:var(--lgray);">Exploration</div><div class="fact-desc">Premiers hommes sur la Lune : <strong style="color:var(--white);">21 juillet 1969</strong> — Apollo 11</div></div>
+      </div>
+    </div>
+    <div class="anim d7 info-box" style="max-width:56%;border:1px solid rgba(176,190,197,0.25);color:var(--lgray);">
+      🌙 Sans la Lune, l'axe de la Terre vacillerait — le climat serait chaos total.
+    </div>
+    <style>@keyframes moonGlow{0%,100%{box-shadow:0 0 50px rgba(176,190,197,.4)}50%{box-shadow:0 0 80px rgba(176,190,197,.6)}}</style>
+  </div>
+
+  <!-- SLIDE 9 — AUTRES OBJETS -->
+  <div class="slide" id="s9" style="justify-content:flex-start;padding-top:4vh;">
+    <div class="anim from-left d1 section-label">Autres Objets</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--green);"></div>
+    <div class="anim d2 slide-title" style="text-align:center;width:100%;font-size:clamp(24px,3.5vw,46px);">Au-Delà des Planètes</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5vw;width:100%;margin-top:1.5vh;">
+      <div class="anim d3 card" style="border-color:rgba(128,222,234,0.35);">
+        <div class="card-icon">☄️</div>
+        <div class="card-title" style="color:#80DEEA;">Comètes</div>
+        <div class="card-text">Boules de glace et de poussière. Elles forment une longue queue lumineuse en approchant du Soleil.</div>
+      </div>
+      <div class="anim d4 card" style="border-color:rgba(188,170,164,0.35);">
+        <div class="card-icon">🪨</div>
+        <div class="card-title" style="color:#BCAAA4;">Astéroïdes</div>
+        <div class="card-text">Rochers en orbite. La ceinture principale se situe entre Mars et Jupiter — des millions d'objets.</div>
+      </div>
+      <div class="anim d5 card" style="border-color:rgba(126,87,194,0.35);">
+        <div class="card-icon">🌌</div>
+        <div class="card-title" style="color:#9575CD;">Ceinture de Kuiper</div>
+        <div class="card-text">Zone glacée au-delà de Neptune. Pluton s'y trouve — reclassifiée planète naine en 2006.</div>
+      </div>
+      <div class="anim d6 card" style="border-color:rgba(79,195,247,0.35);">
+        <div class="card-icon">🔵</div>
+        <div class="card-title" style="color:#4FC3F7;">Nuage d'Oort</div>
+        <div class="card-text">Halo sphérique lointain à des milliers d'UA. Source principale des comètes à longue période.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 10 — CHIFFRES CLÉS -->
+  <div class="slide" id="s10" style="justify-content:flex-start;padding-top:4vh;">
+    <div class="anim from-left d1 section-label">Chiffres Clés</div>
+    <div class="anim from-left d1 divider-line"></div>
+    <div class="anim d2 slide-title" style="text-align:center;width:100%;font-size:clamp(24px,3.5vw,42px);">Le Système Solaire en Chiffres</div>
+    <div class="stat-grid" style="margin-top:2vh;">
+      <div class="anim pop d3 stat-card" style="border-color:rgba(255,215,0,0.4);">
+        <div class="stat-val" style="color:var(--gold);">4,6</div>
+        <div class="stat-unit">milliards d'années</div>
+        <div class="stat-lbl">Âge du Système Solaire</div>
+      </div>
+      <div class="anim pop d4 stat-card" style="border-color:rgba(0,229,255,0.4);">
+        <div class="stat-val" style="color:var(--cyan);">8</div>
+        <div class="stat-unit">planètes</div>
+        <div class="stat-lbl">En orbite autour du Soleil</div>
+      </div>
+      <div class="anim pop d5 stat-card" style="border-color:rgba(255,107,43,0.4);">
+        <div class="stat-val" style="color:var(--orange);font-size:clamp(22px,3vw,42px);">99,86%</div>
+        <div class="stat-unit">de la masse totale</div>
+        <div class="stat-lbl">Concentrée dans le Soleil</div>
+      </div>
+      <div class="anim pop d6 stat-card" style="border-color:rgba(124,77,255,0.4);">
+        <div class="stat-val" style="color:var(--violet);">287</div>
+        <div class="stat-unit">lunes connues</div>
+        <div class="stat-lbl">Autour des planètes</div>
+      </div>
+      <div class="anim pop d7 stat-card" style="border-color:rgba(79,195,247,0.4);">
+        <div class="stat-val" style="color:#4FC3F7;">150</div>
+        <div class="stat-unit">millions de km</div>
+        <div class="stat-lbl">Distance Terre–Soleil</div>
+      </div>
+      <div class="anim pop d8 stat-card" style="border-color:rgba(0,230,118,0.4);">
+        <div class="stat-val" style="color:var(--green);">1</div>
+        <div class="stat-unit">planète avec vie</div>
+        <div class="stat-lbl">La Terre, unique dans le système</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 11 — EXPLORATION -->
+  <div class="slide" id="s11">
+    <div class="orb" style="width:260px;height:260px;background:rgba(61,90,254,0.2);right:4vw;top:50%;transform:translateY(-50%);"></div>
+    <div class="anim from-left d1 section-label">Exploration Spatiale</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--violet);"></div>
+    <div class="anim from-left d2 slide-title">L'Exploration<br>Spatiale</div>
+    <div class="timeline" style="max-width:65%;margin-top:.5vh;">
+      <div class="anim from-left d3 tl-item">
+        <div class="tl-year" style="color:var(--gold);">1969</div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding-top:4px;">
+          <div class="tl-dot" style="background:var(--gold);box-shadow:0 0 8px var(--gold);"></div>
+          <div style="width:2px;flex:1;background:rgba(255,255,255,0.08);margin-top:4px;"></div>
+        </div>
+        <div>
+          <div class="tl-title">🚀 Apollo 11</div>
+          <div class="tl-desc">Premiers hommes sur la Lune — Neil Armstrong, 21 juillet 1969</div>
+        </div>
+      </div>
+      <div class="anim from-left d4 tl-item">
+        <div class="tl-year" style="color:var(--cyan);">1977</div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding-top:4px;">
+          <div class="tl-dot" style="background:var(--cyan);box-shadow:0 0 8px var(--cyan);"></div>
+          <div style="width:2px;flex:1;background:rgba(255,255,255,0.08);margin-top:4px;"></div>
+        </div>
+        <div>
+          <div class="tl-title">🛸 Voyager 1 & 2</div>
+          <div class="tl-desc">Sondes toujours actives — hors du Système Solaire depuis 2012</div>
+        </div>
+      </div>
+      <div class="anim from-left d5 tl-item">
+        <div class="tl-year" style="color:var(--red);">2004</div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding-top:4px;">
+          <div class="tl-dot" style="background:var(--red);box-shadow:0 0 8px var(--red);"></div>
+          <div style="width:2px;flex:1;background:rgba(255,255,255,0.08);margin-top:4px;"></div>
+        </div>
+        <div>
+          <div class="tl-title">🤖 Mars Rovers</div>
+          <div class="tl-desc">Curiosity & Perseverance explorent Mars activement</div>
+        </div>
+      </div>
+      <div class="anim from-left d6 tl-item">
+        <div class="tl-year" style="color:var(--violet);">2021</div>
+        <div style="display:flex;flex-direction:column;align-items:center;padding-top:4px;">
+          <div class="tl-dot" style="background:var(--violet);box-shadow:0 0 8px var(--violet);"></div>
+        </div>
+        <div>
+          <div class="tl-title">🔭 James Webb</div>
+          <div class="tl-desc">Télescope révolutionnaire — observe des exoplanètes à des millions d'années-lumière</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 12 — TABLEAU -->
+  <div class="slide" id="s12" style="justify-content:flex-start;padding-top:3.5vh;">
+    <div class="anim from-left d1 section-label">Comparaison</div>
+    <div class="anim from-left d1 divider-line"></div>
+    <div class="anim d2 slide-title" style="text-align:center;width:100%;font-size:clamp(22px,3vw,38px);margin-bottom:2vh;">Comparaison des Planètes</div>
+    <div class="anim d3" style="width:100%;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Planète</th>
+            <th>Type</th>
+            <th>Lunes</th>
+            <th>Particularité</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>⚫ Mercure</td><td>Tellurique</td><td>0</td><td>Pas d'atmosphère</td></tr>
+          <tr><td>🟡 Vénus</td><td>Tellurique</td><td>0</td><td>Tourne à l'envers</td></tr>
+          <tr><td>🔵 Terre</td><td>Tellurique</td><td>1</td><td style="color:var(--green);font-weight:700;">Seule planète avec vie</td></tr>
+          <tr><td>🔴 Mars</td><td>Tellurique</td><td>2</td><td>Volcan le plus haut</td></tr>
+          <tr><td>🟠 Jupiter</td><td>Gazeuse</td><td>95</td><td>Plus grande planète</td></tr>
+          <tr><td>🪐 Saturne</td><td>Gazeuse</td><td>146</td><td>Anneaux spectaculaires</td></tr>
+          <tr><td>🩵 Uranus</td><td>Glace</td><td>28</td><td>Axe incliné à 98°</td></tr>
+          <tr><td>💙 Neptune</td><td>Glace</td><td>16</td><td>Vents à 2 200 km/h</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDE 13 — POURQUOI EXPLORER -->
+  <div class="slide" id="s13" style="justify-content:flex-start;padding-top:4vh;">
+    <div class="anim from-left d1 section-label">Enjeux</div>
+    <div class="anim from-left d1 divider-line" style="background:var(--green);"></div>
+    <div class="anim d2 slide-title" style="text-align:center;width:100%;font-size:clamp(24px,3.5vw,44px);margin-bottom:2vh;">Pourquoi Explorer l'Espace ?</div>
+    <div class="reason-grid">
+      <div class="anim d3 reason-card">
+        <div class="reason-icon">🔬</div>
+        <div><div class="reason-title">Science</div><div class="reason-text">Comprendre l'origine de la vie et de l'univers</div></div>
+      </div>
+      <div class="anim d4 reason-card">
+        <div class="reason-icon">🌍</div>
+        <div><div class="reason-title">Survie</div><div class="reason-text">Préparer l'humanité à vivre sur d'autres planètes</div></div>
+      </div>
+      <div class="anim d5 reason-card">
+        <div class="reason-icon">💡</div>
+        <div><div class="reason-title">Innovation</div><div class="reason-text">Les technologies spatiales améliorent notre vie quotidienne</div></div>
+      </div>
+      <div class="anim d6 reason-card">
+        <div class="reason-icon">🤝</div>
+        <div><div class="reason-title">Coopération</div><div class="reason-text">L'espace unit les nations autour d'un projet commun</div></div>
+      </div>
+      <div class="anim d7 reason-card">
+        <div class="reason-icon">🌌</div>
+        <div><div class="reason-title">Curiosité</div><div class="reason-text">Repousser les limites de la connaissance humaine</div></div>
+      </div>
+      <div class="anim d8 reason-card">
+        <div class="reason-icon">🛸</div>
+        <div><div class="reason-title">Vie ailleurs ?</div><div class="reason-text">Chercher si nous sommes seuls dans l'univers</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 14 — CONCLUSION -->
+  <div class="slide" id="s14">
+    <div class="orb" style="width:500px;height:500px;background:rgba(124,77,255,0.12);left:50%;top:50%;transform:translate(-50%,-55%);"></div>
+    <div class="orb" style="width:300px;height:300px;background:rgba(0,229,255,0.1);left:50%;top:50%;transform:translate(-50%,-55%);"></div>
+    <!-- Orbit decoration -->
+    <div style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none;">
+      <div style="width:420px;height:420px;border-radius:50%;border:1px solid rgba(0,229,255,0.12);"></div>
+    </div>
+    <div class="anim d1" style="font-size:clamp(9px,1vw,12px);letter-spacing:5px;font-weight:700;color:var(--cyan);text-transform:uppercase;margin-bottom:2vh;">✦ &nbsp; Conclusion &nbsp; ✦</div>
+    <div class="anim zoom-in d2 big-title">Un Univers à<br>Découvrir Sans Fin</div>
+    <div class="anim d3 key-points">
+      <div class="kp">
+        <span class="kp-num">①</span>
+        <span class="kp-text">Le Soleil contient <strong>99,86%</strong> de toute la masse du Système Solaire</span>
+      </div>
+      <div class="kp">
+        <span class="kp-num">②</span>
+        <span class="kp-text"><strong>8 planètes</strong> très différentes gravitent autour de lui</span>
+      </div>
+      <div class="kp">
+        <span class="kp-num">③</span>
+        <span class="kp-text">La Terre est la <strong>seule planète connue</strong> abritant la vie</span>
+      </div>
+    </div>
+    <div style="width:100px;height:3px;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:2px;margin:3vh auto 0;"></div>
+    <div class="anim d4 merci">Merci de votre attention 🚀</div>
+    <div class="anim d5" style="font-size:clamp(11px,1.1vw,14px);color:var(--gray);font-style:italic;margin-top:1vh;">Des questions sur notre Système Solaire ?</div>
+  </div>
+
+</div><!-- /#deck -->
+
+<!-- NAV -->
+<div id="nav">
+  <button id="btn-prev" title="Précédent (←)">‹</button>
+  <div class="progress-dots" id="dots"></div>
+  <span id="slide-counter">1 / 14</span>
+  <button id="btn-next" title="Suivant (→)">›</button>
+</div>
+<div id="hint">← → pour naviguer &nbsp;|&nbsp; F pour plein écran</div>
+
+<script>
+// ── STARS ──────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  generateStars();
+  drawStars();
+}
+
+function generateStars() {
+  stars = [];
+  const count = Math.floor((canvas.width * canvas.height) / 8000);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + 0.2,
+      a: Math.random() * 0.6 + 0.2,
+      twinkleSpeed: Math.random() * 0.02 + 0.005,
+      twinklePhase: Math.random() * Math.PI * 2
+    });
+  }
+}
+
+let animFrame;
+function animateStars(t) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    const alpha = s.a + Math.sin(t * s.twinkleSpeed + s.twinklePhase) * 0.2;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${Math.max(0.05, alpha)})`;
+    ctx.fill();
+  });
+  animFrame = requestAnimationFrame(animateStars);
+}
+
+function drawStars() {
+  cancelAnimationFrame(animFrame);
+  animateStars(0);
+}
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ── SLIDESHOW ──────────────────────────────────────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let current = 0;
+
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('slide-counter');
+
+// Build dots
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goTo(i));
+  dotsContainer.appendChild(d);
+});
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  dotsContainer.children[current].classList.remove('active');
+  current = (n + total) % total;
+  slides[current].classList.add('active');
+  dotsContainer.children[current].classList.add('active');
+  counter.textContent = `${current + 1} / ${total}`;
+}
+
+document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')  { e.preventDefault(); goTo(current - 1); }
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+});
+
+// Touch swipe
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) goTo(current + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+// Init
+goTo(0);
+</script>
+</body>
+</html>
